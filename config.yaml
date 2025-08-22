@@ -1,0 +1,109 @@
+data_paths:
+  raw_data: 'data\raw\dataset.csv'
+  artifacts_dir: 'artifacts'
+  data_artifacts_dir: 'artifacts\data'
+  model_artifacts_dir: 'artifacts\models'
+
+
+columns:
+    target_column: 'Churn'
+    initial_columns: ['customer_ID', 'gender', 'SeniorCitizen', 'Partner', 'Dependents',
+                'tenure', 'PhoneService', 'MultipleLines', 'InternetService',
+                'OnlineSecurity', 'OnlineBackup', 'DeviceProtection',
+                'TechSupport', 'StreamingTV', 'StreamingMovies',
+                'Contract', 'PaperlessBilling', 'PaymentMethod',
+                'MonthlyCharges', 'TotalCharges']
+    feature_binned_columns: ['TenureBins', 'PaymentReliabilityIndicator']
+    feature_engineered_columns: ['AvgChargePerService', 'ServiceAdoptionScore']
+    drop_columns: ['customerID', 'tenure', 'PaymentMethod']     
+
+
+data_cleaning: 
+  totalcharge:
+    column_name: 'TotalCharges'
+    previous_datatype: 'object'
+    new_datatype: 'float'
+  drop_columns: ['customerID']
+
+
+missing_values:
+  totalcharge:
+    column_name: 'TotalCharges'
+    strategy: 'fill'
+    method: 'mean'
+
+
+outlier_detection:
+  detection_method: 'iqr'
+  handling_method: 'remove'
+  columns: ['MonthlyCharges', 'TotalCharges', 'tenure']
+
+
+feature_engineering:
+  service_adoption_score:
+    used_columns: ['OnlineSecurity', 'OnlineBackup', 'DeviceProtection', 
+                    'TechSupport', 'StreamingTV', 'StreamingMovies']
+  avg_charge_per_service:
+    used_columns: ['ServiceAdoptionScore', 'MonthlyCharges']
+
+
+feature_binning:
+  tenure: 
+    column_name: 'tenure'
+    tenure_bins:
+      New: [0, 12]
+      Established: [12, 48]
+      Loyal: [48, 1e10]
+
+  payment_reliability_indicator: 
+    column_name: 'PaymentMethod'
+    payment_reliability_bins:
+      Unreliable: ['Electronic check', 'Mailed check']
+      Reliable: ['Bank transfer (automatic)', 'Credit card (automatic)']
+
+
+feature_encoding:
+  ordinal_columns: 
+    contract:
+      column_name: 'Contract'
+      contract_mapping:
+        Month-to-month: 0
+        One year: 1
+        Two year: 2
+    tenure_bins:
+      column_name: 'TenureBins'
+      tenure_bin_mapping:
+        New: 0
+        Established: 1
+        Loyal: 2
+
+  nominal_columns: ["gender", "SeniorCitizen", "Partner", "Dependents",
+                  "PhoneService", "MultipleLines", "InternetService",
+                  "OnlineSecurity", "OnlineBackup", "DeviceProtection",
+                  "TechSupport", "StreamingTV", "StreamingMovies",
+                  "PaperlessBilling", "PaymentReliabilityIndicator"]
+
+
+feature_scaling:
+  scaling_type: 'standard'
+  columns_to_scale: ['MonthlyCharges', 'TotalCharges', 'AvgChargePerService']
+
+
+data_splitting:
+  split_type: 'simple'
+  test_size: 0.2
+  random_state: 42
+  target_column: 'Churn'
+
+
+training:
+
+evaluation:
+
+deployment:
+
+pipeline:
+  data_pipeline: 'data_processing_pipeline'
+
+
+
